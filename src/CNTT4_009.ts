@@ -1,12 +1,4 @@
 export {};
-import { log } from "console";
-import * as readline from "readline";
-
-const rl = readline.createInterface({
-    input: process.stdin,
-    output: process.stdout,
-});
-
 class Used {
     id: number;
     name: string;
@@ -165,6 +157,10 @@ class CourseManager {
         this.discounts.push(t);
     }
 
+    allused() {
+        this.users.forEach((e) => console.log(e.getDetails()));
+    }
+
     // Xử lý yêu cầu mua khóa học của người dùng và trả về thông báo.
     handleBuyCourse(userId: number, courseId: number): string {
         let t = this.users.findIndex((e) => e.id == userId);
@@ -265,11 +261,13 @@ class CourseManager {
 //khóa học tan
 const tan = new CourseManager();
 
-// //thêm người dùng
-// tan.createUser("tan", "tan1@gmail.com", "1234567890");
-// tan.createUser("tan2", "tan1@gmail.com", "1234567890");
-// tan.createUser("tan3", "tan1@gmail.com", "1234567890");
-// tan.createUser("tan4", "tan1@gmail.com", "1234567890");
+//thêm người dùng
+tan.createUser("tan", "tan1@gmail.com", "1234567890");
+tan.createUser("tan2", "tan1@gmail.com", "1234567890");
+tan.createUser("tan3", "tan1@gmail.com", "1234567890");
+tan.createUser("tan4", "tan1@gmail.com", "1234567890");
+
+tan.allused();
 
 //thêm khóa học
 tan.addCourse("free", "khoa1", 0, 100);
@@ -280,14 +278,14 @@ tan.addCourse("free", "khoa3", 0, 100);
 tan.listCourses(0);
 
 // //thêm mã giảm giá
-// tan.createNewDiscount("1232", 30);
-// tan.createNewDiscount("1234", 30);
-// tan.createNewDiscount("1235", 30);
+tan.createNewDiscount("1232", 30);
+tan.createNewDiscount("1234", 30);
+tan.createNewDiscount("1235", 30);
 
-// //thêm hkoas học cho người dùng
-// console.log(tan.handleBuyCourse(1, 1));
-// console.log(tan.handleBuyCourse(2, 1));
-// console.log(tan.handleBuyCourse(3, 1));
+//thêm hkoas học cho người dùng
+console.log(tan.handleBuyCourse(1, 1));
+console.log(tan.handleBuyCourse(2, 1));
+console.log(tan.handleBuyCourse(3, 1));
 
 // //hoàn tiền
 // tan.handleRefundCourse(1, 1);
@@ -306,3 +304,4 @@ tan.listCourses(0);
 
 // //thoát
 // //heheh
+console.log("1");
