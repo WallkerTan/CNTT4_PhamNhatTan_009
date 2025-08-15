@@ -18,7 +18,6 @@ class Used {
         this.phone = phone;
         this.purchasedCourses = purchasedCourses;
     }
-    //phương thức
     getDetails() {
         return {
             id: this.id,
@@ -36,6 +35,7 @@ class Used {
             console.log("da ton tai");
         } else {
             this.purchasedCourses.push(Course);
+            Course.getCourse(); // tăng số học viên khi mua
         }
     }
 }
@@ -71,9 +71,9 @@ abstract class Course {
         } else {
             this.students += 1;
         }
-    } //thêm học sinh
-    abstract getCertificate(): void; //trả về chứng chỉ khóa học , trừu tượng
-    abstract getRefundPolicy(): void; // Trả về chính sách hoàn tiền
+    }
+    abstract getCertificate(): void;
+    abstract getRefundPolicy(): void;
 }
 
 class FreeCourse extends Course {
@@ -103,13 +103,11 @@ class CourseManager {
     users: Used[] = [];
     discounts: Discount[] = [];
 
-    //tạo í lớn nhất +1
     setCourse_id() {
         return this.courses.length == 0
             ? 1
             : this.courses[this.courses.length - 1].courseId + 1;
     }
-    // void: Thêm khóa học mới vào danh sách khóa học.
     addCourse(
         type: string,
         courseName: string,
@@ -135,20 +133,17 @@ class CourseManager {
         }
     }
 
-    //lấy id người dùng lớn nhất cộng 1
     setUsed_id() {
         return this.users.length === 0
             ? 1
             : this.users[this.users.length - 1].id + 1;
     }
 
-    //Thêm người dùng mới vào danh sách người dùng.
     createUser(name: string, email: string, phone: string): void {
         const temp = new Used(this.setUsed_id(), name, email, phone, []);
         this.users.push(temp);
     }
 
-    // Thêm mã giảm giá mới vào danh sách mã giảm giá.
     createNewDiscount(discountCode: string, discountValue: number): void {
         let t: Discount = {
             code: discountCode,
@@ -161,21 +156,19 @@ class CourseManager {
         this.users.forEach((e) => console.log(e.getDetails()));
     }
 
-    // Xử lý yêu cầu mua khóa học của người dùng và trả về thông báo.
     handleBuyCourse(userId: number, courseId: number): string {
         let t = this.users.findIndex((e) => e.id == userId);
-        if (t != -1) {
+        if (t == -1) {
             return "khong tim thay ng dung";
         }
         let z = this.courses.findIndex((e) => e.courseId == courseId);
-        if (z != -1) {
+        if (z == -1) {
             return "ko tim thay khoa hoc";
         }
         this.users[t].buyCourse(this.courses[z]);
-        return " da them khóa học";
+        return "da them khóa học";
     }
 
-    //Xử lý yêu cầu hoàn tiền của người dùng và trả về thông báo.
     handleRefundCourse(userId: number, courseId: number): string {
         let t = this.users.findIndex((e) => e.id == userId);
         if (t == -1) {
@@ -185,16 +178,26 @@ class CourseManager {
         if (z == -1) {
             return "khong co khoa hoc";
         }
-        let temp = this.courses[z];
-        this.users[t].buyCourse(temp);
-        return "da su li yeu cau";
+        let tempIndex = this.users[t].purchasedCourses.findIndex(
+            (e) => e.courseId == courseId
+        );
+        if (tempIndex == -1) {
+            return "nguoi dung chua mua khoa hoc nay";
+        }
+        this.users[t].purchasedCourses.splice(tempIndex, 1);
+        this.courses[z].students -= 1;
+        return "da xu li yeu cau hoan tien";
     }
 
-    //Hiển thị toàn bộ danh sách khóa học, có sử dụng lọc theo số lượng người dùng đã mua (Sử dụng map kết hợp filter).
     listCourses(numOfStudents?: number): void {
-        let arr = this.courses.filter((e) => e.students == numOfStudents);
+        let arr =
+            numOfStudents === undefined
+                ? this.courses
+                : this.courses.filter((e) => e.students == numOfStudents);
         if (arr.length == 0) {
-            console.log("khong co khoa hoc nao co" + numOfStudents + "phan tu");
+            console.log(
+                "khong co khoa hoc nao co " + numOfStudents + " hoc vien"
+            );
             return;
         }
         arr.forEach((e) => {
@@ -206,27 +209,28 @@ class CourseManager {
         });
     }
 
-    //Hiển thị thông tin, các khóa học đã mua và mã giảm giá đang có của người dùng. (Sử dụng find).
     showUserInformation(email: string): void {
         let t = this.users.find((e) => e.email == email);
         if (t) {
+            console.log(t.getDetails());
             t.purchasedCourses.forEach((e) => {
                 e.displayCourse();
             });
+        } else {
+            console.log("khong tim thay nguoi dung");
         }
     }
-    //Tính tổng doanh thu từ các khóa học đã được mua (Sử dụng reduce).
+
     calculateTotalRevenue(): number {
         let cnt = 0;
         this.users.forEach((e) => {
             cnt += e.purchasedCourses.reduce((all, cur) => {
-                return (all += cur.price);
+                return all + cur.price;
             }, 0);
         });
         return cnt;
     }
-    //Tặng mã giảm giá cho một người dùng (Sử dụng find).
-    //e ko thấy phần lưu mã giảm giá ở ng dùng , e giữ nguyên cấu trúc.//giảm giá trực tiếp
+
     giftDiscount(userId: number, discountCode: string): void {
         let t = this.users.findIndex((e) => e.id == userId);
         if (t != -1) {
@@ -236,7 +240,7 @@ class CourseManager {
                 return;
             }
             this.users[t].purchasedCourses.forEach((e) => {
-                e.price * (1 - temp.CacheValue / 100);
+                e.price = e.price * (1 - temp.CacheValue / 100);
             });
         } else {
             console.log("nguoi dung khong ton tại");
@@ -244,17 +248,22 @@ class CourseManager {
         }
     }
 
-    //Hiển thị toàn bộ chứng chỉ của người dùng (Sử dụng find).
-    //e cũng ko thấy phần lưu chứng chỉ, có phần trả về nhưng ko có phân luuw
-    getCertificate(userId: string): void {}
-    // Hiển thị chính sách hoàn tiền của khoá học (Sử dụng find).
+    getCertificate(userId: string): void {
+        let t = this.users.find((e) => e.id == Number(userId));
+        if (!t) {
+            console.log("khong tim thay nguoi dung");
+            return;
+        }
+        t.purchasedCourses.forEach((e) => e.getCertificate());
+    }
+
     getRefundPolicy(courseId: number): void {
         let t = this.courses.find((e) => e.courseId == courseId);
         if (!t) {
             console.log("khong hop le");
             return;
         }
-        console.log(t.getRefundPolicy());
+        t.getRefundPolicy();
     }
 }
 
@@ -263,9 +272,9 @@ const tan = new CourseManager();
 
 //thêm người dùng
 tan.createUser("tan", "tan1@gmail.com", "1234567890");
-tan.createUser("tan2", "tan1@gmail.com", "1234567890");
-tan.createUser("tan3", "tan1@gmail.com", "1234567890");
-tan.createUser("tan4", "tan1@gmail.com", "1234567890");
+tan.createUser("tan2", "tan2@gmail.com", "1234567890");
+tan.createUser("tan3", "tan3@gmail.com", "1234567890");
+tan.createUser("tan4", "tan4@gmail.com", "1234567890");
 
 tan.allused();
 
@@ -277,31 +286,30 @@ tan.addCourse("free", "khoa3", 0, 100);
 //in khóa học theo số lượng ng dăng kí
 tan.listCourses(0);
 
-// //thêm mã giảm giá
+//thêm mã giảm giá
 tan.createNewDiscount("1232", 30);
 tan.createNewDiscount("1234", 30);
 tan.createNewDiscount("1235", 30);
 
-//thêm hkoas học cho người dùng
+//mua khóa học
 console.log(tan.handleBuyCourse(1, 1));
 console.log(tan.handleBuyCourse(2, 1));
 console.log(tan.handleBuyCourse(3, 1));
 
-// //hoàn tiền
-// tan.handleRefundCourse(1, 1);
+//hoàn tiền
+console.log(tan.handleRefundCourse(2, 1));
 
-// //hien thi thong tin ng dung
-// tan.users.forEach((e) => console.log(e.getDetails));
+//hien thi thong tin ng dung
+tan.showUserInformation("tan1@gmail.com");
 
-// //tong doanh thu
-// tan.calculateTotalRevenue();
+//tong doanh thu
+console.log("Doanh thu:", tan.calculateTotalRevenue());
 
-// //tặng mã giảm giá
-// tan.giftDiscount(1,"1232");
+//tặng mã giảm giá
+tan.giftDiscount(1, "1232");
 
-// //hiển thị chính sách hoàn tièn
-// tan.getRefundPolicy(1);
+//hiển thị chính sách hoàn tièn
+tan.getRefundPolicy(1);
 
-// //thoát
-// //heheh
-console.log("1");
+//hiển thị chứng chỉ
+tan.getCertificate("1");
