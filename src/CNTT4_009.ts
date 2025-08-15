@@ -265,11 +265,11 @@ class CourseManager {
 //khóa học tan
 const tan = new CourseManager();
 
-//thêm người dùng
-tan.createUser("tan", "tan1@gmail.com", "1234567890");
-tan.createUser("tan2", "tan1@gmail.com", "1234567890");
-tan.createUser("tan3", "tan1@gmail.com", "1234567890");
-tan.createUser("tan4", "tan1@gmail.com", "1234567890");
+// //thêm người dùng
+// tan.createUser("tan", "tan1@gmail.com", "1234567890");
+// tan.createUser("tan2", "tan1@gmail.com", "1234567890");
+// tan.createUser("tan3", "tan1@gmail.com", "1234567890");
+// tan.createUser("tan4", "tan1@gmail.com", "1234567890");
 
 //thêm khóa học
 tan.addCourse("free", "khoa1", 0, 100);
